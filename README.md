@@ -123,15 +123,3 @@ Version online. Den Fortschritt siehst du im Repository unter *Actions*.
    git commit -m "Neue Fotos"
    git push
    ```
-
-## Private Shotlist (/Shotlist/)
-
-`public/Shotlist/` ist eine eigenständige, nicht verlinkte Seite (noindex, nicht in der Sitemap) zum Abhaken von Dreh-Listen auf dem Handy. Neue Liste aus dem Storyboard-Skill ablegen:
-
-```bash
-SHOTLIST_PASSWORT=… node scripts/shotlist-publish.mjs "<Projektordner>/00_Plan/shotlist.json"
-```
-
-Kameraeinstellungen pro Shot werden aus fps/Einstellung/Anleitung abgeleitet (Speicherkarte aus `aufnahme.speicherkarte`, Standard V30) oder per `kamera_einstellungen` im Shot vorgegeben. Zusätzliche Tipps (z. B. Kamera-Guide) mit `--tipps <datei.md>`. To-dos für Noan kommen aus `aufgaben.md` neben der shotlist.json (oder `--aufgaben <datei.md>`): `## Gruppe`, darunter `- [ ] Schritt`.
-
-Die Daten werden verschlüsselt (das Repo ist öffentlich). Abgehakte Shots speichert nur der Browser des Handys.
