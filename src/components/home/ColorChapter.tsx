@@ -10,10 +10,12 @@
  */
 import Link from 'next/link';
 import { useMemo, useRef } from 'react';
-import { chapterHighlights, type Chapter, type Photo as PhotoType } from '@/content/photos';
+import { altText, chapterHighlights, type Chapter, type Photo as PhotoType } from '@/content/photos';
 import { site } from '@/content/site';
 import { gsap, SplitText, useGSAP, prefersReducedMotion } from '@/lib/gsap';
+import { castColor } from '@/lib/kelvin';
 import Photo from '../Photo';
+import ShotOverlay from '../camera/ShotOverlay';
 import { useLightbox } from '../Lightbox';
 import styles from './ColorChapter.module.css';
 
@@ -58,7 +60,9 @@ function assign(photos: PhotoType[], manual: boolean): (PhotoType | undefined)[]
 
 const mirrorArea = ([a, b, r1, r2]: Area, cols: number): Area => [cols + 2 - b, cols + 2 - a, r1, r2];
 
-export default function ColorChapter({ chapter, mirrored = false }: { chapter: Chapter; mirrored?: boolean }) {
+type Props = { chapter: Chapter; mirrored?: boolean; index?: number; total?: number };
+
+export default function ColorChapter({ chapter, mirrored = false, index = 0, total = 1 }: Props) {
   const ref = useRef<HTMLElement>(null);
   const { open } = useLightbox();
   const highlights = useMemo(() => chapterHighlights(chapter, SLOTS.length), [chapter]);
@@ -94,14 +98,13 @@ export default function ColorChapter({ chapter, mirrored = false }: { chapter: C
       }),
     });
 
-    // Formen öffnen sich beim ersten Erscheinen
+    // Formen öffnen sich beim ersten Erscheinen – zuerst mit dem Farbstich des Lichts,
+    // dann zieht der Weißabgleich das Foto neutral
     gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((el) => {
-      gsap.from(el, {
-        clipPath: 'inset(100% 0% 0% 0%)',
-        duration: 1.4,
-        ease: 'expo.out',
-        scrollTrigger: { trigger: el, start: 'top 88%', once: true },
-      });
+      const cast = el.querySelector('[data-cast]');
+      const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
+      tl.from(el, { clipPath: 'inset(100% 0% 0% 0%)', duration: 1.4, ease: 'expo.out' });
+      if (cast) tl.fromTo(cast, { opacity: 0.8 }, { opacity: 0, duration: 1.8, ease: 'power2.inOut' }, 0.6);
     });
   }, { scope: ref });
 
@@ -114,19 +117,26 @@ export default function ColorChapter({ chapter, mirrored = false }: { chapter: C
       className={styles.chapter}
       data-ambient={tone.bg}
       data-ambient-fg={tone.fg}
-      style={{ ['--accent' as string]: tone.accent }}
+      data-kelvin={chapter.kelvin}
+      data-wb={chapter.wb}
+      style={{ ['--accent' as string]: tone.accent, ['--cast' as string]: castColor(chapter.kelvin) }}
       aria-labelledby={`${chapter.slug}-title`}
     >
       <div className={styles.grid}>
         <header className={`${styles.head} ${mirrored ? styles.headMirrored : ''}`}>
+          <p className={`hud ${styles.kicker}`}>
+            <span className="hud-box">03.{index + 1}</span>
+            <span>{site.sections.chapters} {index + 1}/{total}</span>
+            <span className={styles.wb}>WB {chapter.kelvin}K · {chapter.wb}</span>
+          </p>
           <h2 id={`${chapter.slug}-title`} className={styles.title} data-split>{chapter.title}</h2>
           <p className={styles.text}>{chapter.text}</p>
           <div className={styles.meta}>
             <ul className="swatches" aria-hidden="true">
               {chapter.swatches.map((c, i) => <li key={i} style={{ ['--c' as string]: c }} />)}
             </ul>
-            <Link href={`/farben/#${chapter.slug}`} className="link">
-              Alle {chapter.photos.length} Fotos
+            <Link href={`/farben/#${chapter.slug}`} className={`hud ${styles.more}`}>
+              ▶ Alle {chapter.photos.length} Fotos
             </Link>
           </div>
         </header>
@@ -147,10 +157,12 @@ export default function ColorChapter({ chapter, mirrored = false }: { chapter: C
                 ['--m' as string]: `${m[2]} / ${m[0]} / ${m[3]} / ${m[1]}`,
               }}
               onClick={() => open(lightboxList, lightboxList.indexOf(photo))}
-              aria-label={`${chapter.title}: Foto ${i + 1} öffnen`}
+              aria-label={`${chapter.title}: ${altText(photo)}. Foto ${i + 1} öffnen`}
             >
               <div className={styles.reveal} data-reveal>
                 <Photo photo={photo} fill className={styles.photo} />
+                <span className={styles.cast} data-cast aria-hidden="true" />
+                <ShotOverlay photo={photo} compact />
               </div>
             </button>
           );

@@ -31,7 +31,19 @@
 }
 .text { font-size: clamp(16px, 1.3vw, 19px); margin-bottom: 22px; max-width: 32ch; }
 .meta { display: flex; align-items: center; gap: 22px; color: var(--accent); }
-.meta a { color: var(--fg); }
+.more { color: var(--fg); transition: color 0.2s; }
+.more:hover { color: var(--accent); }
+
+/* Kopfzeile des Kapitels wie eine Kamera-Anzeige */
+.kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-bottom: clamp(16px, 2vw, 28px);
+  color: var(--muted);
+}
+.wb { color: var(--accent); }
 
 .item {
   grid-area: var(--d);
@@ -41,8 +53,17 @@
   will-change: transform;
 }
 .reveal { width: 100%; height: 100%; }
-.photo { width: 100%; height: 100%; border-radius: 4px; }
-.reveal { border-radius: 4px; overflow: hidden; }
+.photo { width: 100%; height: 100%; border-radius: 2px; }
+.reveal { position: relative; border-radius: 2px; overflow: hidden; }
+/* Farbstich vor dem Weißabgleich (wird beim Erscheinen ausgeblendet) */
+.cast {
+  position: absolute;
+  inset: 0;
+  background: var(--cast);
+  mix-blend-mode: color;
+  opacity: 0;
+  pointer-events: none;
+}
 .photo img { transition: opacity 0.8s var(--ease-out), transform 1.1s var(--ease-out); }
 .item:hover .photo img { transform: scale(1.04); }
 

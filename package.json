@@ -8,6 +8,7 @@
     "postbuild": "node scripts/fix-export.mjs",
     "start": "npx serve out",
     "photos": "node scripts/import-photos.mjs",
+    "exif": "node scripts/import-exif.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

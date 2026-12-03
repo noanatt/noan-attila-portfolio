@@ -1,12 +1,41 @@
-/* Fläche für den Seitenübergang, liegt über allem (auch Kopfzeile und Lightbox) */
+/* Verschluss für den Seitenübergang, liegt über allem (auch Kopfzeile und Lightbox) */
 .layer {
   position: fixed;
   inset: 0;
   z-index: 200;
   display: none;
-  place-items: center;
+  overflow: hidden;
   pointer-events: auto;
-  will-change: clip-path;
+  color: #f3f0ea;
+}
+
+/* Eine Lamelle: mattes Schwarz mit leichtem Glanz an der Unterkante, wie Metall */
+.blade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background:
+    linear-gradient(to bottom, #0b0b0b 0%, #050505 82%, #1c1c1c 97%, #2a2a2a 100%);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
+  will-change: transform;
+}
+
+.center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  pointer-events: none;
+}
+
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(243, 240, 234, 0.55);
 }
 
 /* Maske: der Name steigt aus dieser Linie auf */

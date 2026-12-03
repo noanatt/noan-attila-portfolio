@@ -2,14 +2,19 @@
 /**
  * Lightbox: Vollbild-Ansicht eines Fotos.
  * Öffnen von überall mit:  const { open } = useLightbox();  open(fotos, index)
- * Bedienung: ESC schließt, Pfeiltasten blättern, Wischen auf dem Handy.
+ * Bedienung: ESC schließt, Pfeiltasten blättern, Wischen auf dem Handy, „i“ blendet die Anzeigen aus.
+ *
+ * Gestaltet wie der Wiedergabe-Modus einer Kamera: Dateiname, Bildnummer,
+ * echte Kameradaten und ein RGB-Histogramm aus dem Foto.
  *
  * Öffnen und Schließen als Verwandlung: Das angeklickte Foto wächst von seinem
  * Platz (samt Ausschnitt und Ecken) zum großen Bild und gleitet beim Schließen
  * dorthin zurück. Fotos aus dem 3D-Hero geben ihre Bildschirmposition selbst mit.
  */
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { photoSrc, toneFor, type Photo } from '@/content/photos';
+import { altText, getSeries, photoSrc, toneFor, type Photo } from '@/content/photos';
+import { cameraName, exposureParts, fileName, formatShotDate } from '@/lib/camera';
+import Histogram from './Histogram';
 import { gsap, prefersReducedMotion } from '@/lib/gsap';
 import { useLenis } from './SmoothScroll';
 
@@ -73,6 +78,7 @@ export function LightboxProvider({ children }: { children: React.ReactNode }) {
   const closingRef = useRef(false);
   const [closing, setClosing] = useState(false);
   const [settled, setSettled] = useState(false);
+  const [info, setInfo] = useState(true);
   const lastPointer = useRef<{ el: Element | null; t: number }>({ el: null, t: 0 });
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -163,6 +169,7 @@ export function LightboxProvider({ children }: { children: React.ReactNode }) {
       if (e.key === 'Escape') close();
       if (e.key === 'ArrowRight') step(1);
       if (e.key === 'ArrowLeft') step(-1);
+      if (e.key === 'i' || e.key === 'I') setInfo((v) => !v);
     };
     window.addEventListener('keydown', onKey);
     return () => {
@@ -183,17 +190,21 @@ export function LightboxProvider({ children }: { children: React.ReactNode }) {
   }, [state]);
 
   const photo = state?.photos[state.index];
+  const exposure = photo ? exposureParts(photo) : [];
+  const camera = cameraName(photo?.exif?.camera);
+  const shotDate = formatShotDate(photo?.exif?.date);
+  const seriesTitle = photo ? getSeries(photo.series)?.title ?? photo.series : '';
 
   return (
     <LightboxContext.Provider value={{ open, settled }}>
       {children}
       {state && photo && (
         <div
-          className={`${styles.overlay} ${closing ? styles.closing : ''}`}
+          className={`${styles.overlay} ${closing ? styles.closing : ''} ${info ? '' : styles.clean}`}
           style={{ ['--tone' as string]: toneFor(photo) }}
           role="dialog"
           aria-modal="true"
-          aria-label="Foto in groß"
+          aria-label="Foto in groß (Wiedergabe)"
           onClick={(e) => { if (e.target === e.currentTarget) close(); }}
           onTouchStart={(e) => { touchX.current = e.changedTouches[0].clientX; }}
           onTouchEnd={(e) => {
@@ -206,7 +217,7 @@ export function LightboxProvider({ children }: { children: React.ReactNode }) {
               key={photo.id}
               ref={imgRef}
               src={photoSrc(photo, 'lg')}
-              alt=""
+              alt={altText(photo)}
               decoding="async"
               className={`${styles.img} ${loaded ? styles.loaded : ''}`}
               style={{
@@ -218,18 +229,42 @@ export function LightboxProvider({ children }: { children: React.ReactNode }) {
               onLoad={() => setLoaded(true)}
             />
           </figure>
+          {/* Kopfzeile wie im Wiedergabe-Modus */}
+          <div className={styles.top} aria-hidden="true">
+            <span className={styles.play}>
+              <i className={styles.playIcon} />
+              {fileName(photo)}
+            </span>
+            <span className={styles.count}>
+              {String(state.index + 1).padStart(3, '0')}/{String(state.photos.length).padStart(3, '0')}
+            </span>
+          </div>
+
           <div className={styles.bar}>
             <div className={styles.info}>
-              <span className={styles.count}>
-                {state.index + 1} / {state.photos.length}
-              </span>
+              <p className={styles.caption}>
+                <b>{seriesTitle}</b>
+                {shotDate && <> · {shotDate}</>}
+              </p>
+              {exposure.length > 0 ? (
+                <p className={styles.exposure}>
+                  {exposure.map((x, i) => <span key={i}>{x}</span>)}
+                  {camera && <span className={styles.camera}>{camera}</span>}
+                </p>
+              ) : (
+                <p className={styles.exposure}><span>Keine Kameradaten</span></p>
+              )}
+            </div>
+            <div className={styles.readout}>
+              <Histogram photo={photo} className={styles.histogram} />
               <ul className="swatches" aria-label="Farbpalette des Fotos">
                 {photo.palette.map((c) => <li key={c} title={c} style={{ ['--c' as string]: c }} />)}
               </ul>
             </div>
             <div className={styles.controls}>
-              <button type="button" onClick={() => step(-1)}>Zurück</button>
-              <button type="button" onClick={() => step(1)}>Weiter</button>
+              <button type="button" onClick={() => setInfo((v) => !v)} aria-pressed={!info} title="Anzeigen aus/ein (Taste I)">Info</button>
+              <button type="button" onClick={() => step(-1)} aria-label="Vorheriges Foto">←</button>
+              <button type="button" onClick={() => step(1)} aria-label="Nächstes Foto">→</button>
               <button type="button" ref={closeRef} onClick={close}>Schließen</button>
             </div>
           </div>

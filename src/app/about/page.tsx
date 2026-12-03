@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { site } from '@/content/site';
 import styles from '@/components/TextPage.module.css';
+import CameraData from '@/components/about/CameraData';
 
 export const metadata: Metadata = {
   title: 'About',
@@ -20,6 +21,7 @@ export default function About() {
           auf <a href={site.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>.
         </p>
       </div>
+      <CameraData />
     </article>
   );
 }

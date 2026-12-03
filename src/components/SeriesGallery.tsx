@@ -59,9 +59,18 @@ export default function SeriesGallery({ series, intro, others }: Props) {
     <div ref={ref} className={styles.page}>
       <header className={styles.head} data-ambient="#000000">
         <h1 className={styles.title}>
+          {/* Buchstaben einzeln animiert, aber pro Wort zusammengehalten:
+              umbrochen wird nur zwischen Wörtern, nie mitten im Wort */}
           <span className={styles.line}>
-            {series.title.split('').map((c, i) => (
-              <span key={i} data-char className={styles.char}>{c === ' ' ? ' ' : c}</span>
+            {series.title.split(' ').map((word, w) => (
+              <span key={w}>
+                {w > 0 && ' '}
+                <span className={styles.word}>
+                  {word.split('').map((c, i) => (
+                    <span key={i} data-char className={styles.char}>{c}</span>
+                  ))}
+                </span>
+              </span>
             ))}
           </span>
         </h1>

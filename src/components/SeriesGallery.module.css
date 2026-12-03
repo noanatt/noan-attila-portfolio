@@ -15,6 +15,7 @@
   line-height: 0.84;
 }
 .line { display: block; overflow: hidden; padding-bottom: 0.06em; }
+.word { display: inline-block; white-space: nowrap; }
 .char { display: inline-block; }
 .meta { max-width: 32ch; display: grid; gap: 16px; justify-items: end; text-align: right; }
 
@@ -60,6 +61,11 @@
 }
 .nextLink:hover { color: var(--sodium); }
 
+/* Titel bekommt die volle Breite, die Beschreibung rutscht darunter */
+@media (max-width: 1100px) {
+  .head { grid-template-columns: 1fr; }
+  .meta { justify-items: start; text-align: left; }
+}
 @media (max-width: 560px) {
   .head { grid-template-columns: 1fr; }
   .meta { justify-items: start; text-align: left; }

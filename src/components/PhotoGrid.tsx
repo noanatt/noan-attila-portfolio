@@ -3,11 +3,15 @@
  * Masonry-Raster (Hoch- und Querformat gemischt): Desktop 3 Spalten,
  * Tablet 2, Handy 1. Jedes Foto färbt beim Scrollen den Seitenhintergrund
  * in einem tiefen Ton seiner eigenen Farbe ein.
+ *
+ * Mit der Maus über einem Foto: Der Autofokus stellt scharf (grüne Ecken)
+ * und die Kameradaten der Aufnahme erscheinen – wie auf dem Kameradisplay.
  */
 import { useEffect, useRef } from 'react';
-import { toneFor, type Photo as PhotoType } from '@/content/photos';
+import { altText, toneFor, type Photo as PhotoType } from '@/content/photos';
 import { gsap, useGSAP, prefersReducedMotion } from '@/lib/gsap';
 import Photo from './Photo';
+import ShotOverlay from './camera/ShotOverlay';
 import { useLightbox } from './Lightbox';
 import styles from './PhotoGrid.module.css';
 
@@ -37,19 +41,22 @@ export default function PhotoGrid({ photos, label }: Props) {
 
   return (
     <div ref={ref} className={styles.grid}>
-      {photos.map((photo, i) => (
-        <button
-          key={photo.id}
-          type="button"
-          className={styles.item}
-          data-item
-          data-ambient={toneFor(photo)}
-          onClick={() => open(photos, i)}
-          aria-label={`${label}: Foto ${i + 1} von ${photos.length} öffnen`}
-        >
-          <Photo photo={photo} shape="soft" />
-        </button>
-      ))}
+      {photos.map((photo, i) => {
+        return (
+          <button
+            key={photo.id}
+            type="button"
+            className={styles.item}
+            data-item
+            data-ambient={toneFor(photo)}
+            onClick={() => open(photos, i)}
+            aria-label={`${altText(photo)}. Foto ${i + 1} von ${photos.length} öffnen`}
+          >
+            <Photo photo={photo} shape="soft" />
+            <ShotOverlay photo={photo} />
+          </button>
+        );
+      })}
     </div>
   );
 }
