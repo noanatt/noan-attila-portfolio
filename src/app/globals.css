@@ -7,17 +7,23 @@
   --ink: #0d0d0d;            /* Text auf hell */
   --light: #f3f0ea;          /* Text auf dunkel */
   --sodium: #e9a23b;         /* Akzent: Straßenlaternen-Amber */
+  --af-green: #45f07a;       /* Autofokus sitzt (Sucher, Fotoraster) */
+  --peak: #ff2a1f;           /* Fokus-Peaking / Aufnahme (Sucher) */
 
   --gutter: clamp(16px, 3.2vw, 48px);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --radius-soft: clamp(10px, 1.4vw, 20px);
 
   --font: var(--font-geist), 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, 'SF Mono', Menlo, monospace;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 html { -webkit-text-size-adjust: 100%; }
+/* Überschriften: nie mitten im Wort trennen, Zeilen gleichmäßig verteilen
+   (kein einzelnes Wort allein in der letzten Zeile) */
+h1, h2, h3 { text-wrap: balance; overflow-wrap: normal; hyphens: manual; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: hidden; }
@@ -96,3 +102,43 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   padding: 0 0.14em 0.14em 0.06em;
   margin: 0 -0.14em -0.14em -0.06em;
 }
+
+/* ------------------------------------------------------------
+   KAMERA-SPRACHE (wie im Sucher oben): kleine Monoschrift-Anzeigen
+   und Autofokus-Ecken. Werden auf der ganzen Startseite verwendet.
+   ------------------------------------------------------------ */
+.hud {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+/* Kästchen um einen Wert, wie das „M“ im Sucher */
+.hud-box {
+  display: inline-block;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  line-height: 1.35;
+}
+/* Autofokus-Ecken: als Element mit position: absolute über das Motiv legen */
+.af-corners {
+  --c: currentColor;
+  --l: 14px;
+  --w: 2px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--c), var(--c)) top left / var(--l) var(--w),
+    linear-gradient(var(--c), var(--c)) top left / var(--w) var(--l),
+    linear-gradient(var(--c), var(--c)) top right / var(--l) var(--w),
+    linear-gradient(var(--c), var(--c)) top right / var(--w) var(--l),
+    linear-gradient(var(--c), var(--c)) bottom left / var(--l) var(--w),
+    linear-gradient(var(--c), var(--c)) bottom left / var(--w) var(--l),
+    linear-gradient(var(--c), var(--c)) bottom right / var(--l) var(--w),
+    linear-gradient(var(--c), var(--c)) bottom right / var(--w) var(--l);
+  background-repeat: no-repeat;
+  transition: --c 0.2s;
+}
+@property --c { syntax: '<color>'; inherits: false; initial-value: #fff; }

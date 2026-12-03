@@ -1,0 +1,360 @@
+/* ============================================================
+   SUCHER – Einstieg der Startseite
+   ============================================================ */
+.section {
+  position: relative;
+  height: 190svh; /* 100 svh Sucher + Weg zum „Kamera absetzen“ */
+  background: #000;
+  color: var(--light);
+}
+
+.sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.stage {
+  --af-green: #45f07a;
+  --peak: #ff2a1f;
+  --hud: rgba(255, 255, 255, 0.92);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: crosshair;
+}
+@media (hover: hover) {
+  .stage[data-mode='free'] { cursor: none; }
+}
+
+.canvasHost,
+.canvas,
+.fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.fallback { object-fit: cover; filter: blur(3px); transform: scale(1.03); }
+
+/* Drittel-Raster */
+.grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.16;
+  background:
+    linear-gradient(to right, transparent calc(33.333% - 0.5px), #fff calc(33.333% - 0.5px), #fff calc(33.333% + 0.5px), transparent calc(33.333% + 0.5px)),
+    linear-gradient(to right, transparent calc(66.666% - 0.5px), #fff calc(66.666% - 0.5px), #fff calc(66.666% + 0.5px), transparent calc(66.666% + 0.5px)),
+    linear-gradient(to bottom, transparent calc(33.333% - 0.5px), #fff calc(33.333% - 0.5px), #fff calc(33.333% + 0.5px), transparent calc(33.333% + 0.5px)),
+    linear-gradient(to bottom, transparent calc(66.666% - 0.5px), #fff calc(66.666% - 0.5px), #fff calc(66.666% + 0.5px), transparent calc(66.666% + 0.5px));
+}
+
+/* ------------------------------------------------------------
+   Fokusrahmen
+   ------------------------------------------------------------ */
+.frame {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  width: 78px;
+  height: 58px;
+  color: var(--hud);
+  pointer-events: none;
+  transition:
+    width 0.55s var(--ease-out),
+    height 0.55s var(--ease-out),
+    color 0.15s;
+}
+.frame span {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 0 solid currentColor;
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.6));
+}
+.frame span:nth-child(1) { left: 0; top: 0; border-left-width: 2px; border-top-width: 2px; }
+.frame span:nth-child(2) { right: 0; top: 0; border-right-width: 2px; border-top-width: 2px; }
+.frame span:nth-child(3) { left: 0; bottom: 0; border-left-width: 2px; border-bottom-width: 2px; }
+.frame span:nth-child(4) { right: 0; bottom: 0; border-right-width: 2px; border-bottom-width: 2px; }
+
+.stage[data-af='hunting'] .frame { animation: hunt 0.32s steps(2) infinite; }
+.stage[data-af='locked'] .frame { color: var(--af-green); }
+
+@keyframes hunt {
+  50% { opacity: 0.45; }
+}
+
+/* Solange der Name das Motiv ist, umschließt der Rahmen ihn */
+.stage[data-mode='boot'] .frame,
+.stage[data-mode='subject'] .frame {
+  width: min(88vw, 1280px);
+  height: clamp(110px, 19vw, 320px);
+}
+
+/* ------------------------------------------------------------
+   Name
+   ------------------------------------------------------------ */
+.title {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  font-size: clamp(64px, 15.5vw, 280px);
+  font-weight: 500;
+  letter-spacing: -0.065em;
+  line-height: 0.8;
+  text-align: center;
+  opacity: 0;
+  will-change: filter, opacity;
+}
+.title span {
+  display: block;
+  padding: 0 0.04em 0.06em 0;
+  text-shadow: 0 0 40px rgba(0, 0, 0, 0.35);
+  transition: -webkit-text-stroke-color 0.2s;
+  -webkit-text-stroke: 1.5px transparent;
+}
+/* Fokus-Peaking auf dem Namen, solange der Autofokus sucht */
+.stage[data-mode='boot'][data-af='hunting'] .title span {
+  -webkit-text-stroke-color: var(--peak);
+}
+
+/* ------------------------------------------------------------
+   Anzeigen (HUD)
+   ------------------------------------------------------------ */
+.top,
+.bottom {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  z-index: 4;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  font-family: var(--font-mono);
+  color: var(--hud);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+
+.top {
+  top: 74px;
+  align-items: center;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.hudGroup { display: flex; align-items: center; gap: clamp(10px, 1.4vw, 18px); }
+
+.badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font-weight: 600;
+}
+
+.soundBtn {
+  pointer-events: auto;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  opacity: 0.75;
+  padding: 6px 0;
+  border-bottom: 1px dotted currentColor;
+  cursor: pointer;
+}
+.soundBtn:hover { opacity: 1; }
+
+.battery {
+  position: relative;
+  display: inline-flex;
+  gap: 1.5px;
+  width: 25px;
+  height: 12px;
+  padding: 1.5px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+}
+.battery::after {
+  content: '';
+  position: absolute;
+  right: -3.5px;
+  top: 3px;
+  width: 2px;
+  height: 4px;
+  background: currentColor;
+  border-radius: 0 1px 1px 0;
+}
+.battery i { flex: 1; background: currentColor; }
+
+.count {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(118px, 17vh, 170px);
+  z-index: 4;
+  transform: translateX(-50%);
+  pointer-events: none;
+  white-space: nowrap;
+  font-size: 15px;
+  color: var(--hud);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+.bottom {
+  bottom: clamp(18px, 3vw, 34px);
+  align-items: flex-end;
+  gap: 24px;
+}
+
+.caption {
+  margin-bottom: 10px;
+  font-family: var(--font);
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.86);
+}
+.caption b { font-weight: 500; color: #fff; }
+
+.exposure {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2.2vw, 30px);
+  font-size: clamp(13px, 1.2vw, 17px);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.meter {
+  position: relative;
+  padding-top: 9px;
+  font-size: 10px;
+  letter-spacing: 0;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+.needle {
+  position: absolute;
+  top: 0;
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 6px solid var(--sodium);
+  transform: translateX(-50%);
+  transition: left 0.6s var(--ease-out);
+}
+
+.roll {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  pointer-events: auto;
+}
+.thumb {
+  width: 62px;
+  height: 44px;
+  border-radius: 3px;
+  background-size: cover;
+  background-position: center;
+  outline: 1px solid rgba(255, 255, 255, 0.28);
+  outline-offset: -1px;
+  cursor: pointer;
+  transition: transform 0.35s var(--ease-out), outline-color 0.2s;
+  animation: drop 0.5s var(--ease-out);
+}
+.thumb:hover { transform: translateY(-4px); outline-color: #fff; }
+@keyframes drop {
+  from { transform: translateY(8px); opacity: 0; }
+}
+.rollLabel {
+  margin-left: 8px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0.75;
+}
+
+/* ------------------------------------------------------------
+   Auslösen
+   ------------------------------------------------------------ */
+.review {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+}
+.flash {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Nur für Tastatur sichtbar */
+.shutterKey {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(70px, 11vh, 110px);
+  z-index: 7;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #fff;
+  color: #000;
+  font-size: 14px;
+  opacity: 0;
+  pointer-events: none;
+}
+.shutterKey:focus-visible { opacity: 1; pointer-events: auto; }
+
+/* ------------------------------------------------------------
+   Handy
+   ------------------------------------------------------------ */
+@media (max-width: 760px) {
+  .top { top: 66px; font-size: 11px; }
+  .title { font-size: 27vw; line-height: 0.82; }
+  .stage[data-mode='boot'] .frame,
+  .stage[data-mode='subject'] .frame { width: 90vw; height: 54vw; }
+  .bottom { flex-direction: column; align-items: stretch; gap: 14px; }
+  .roll { align-self: flex-end; height: 36px; }
+  .thumb { width: 50px; height: 36px; }
+  .caption { font-size: 13px; margin-bottom: 6px; }
+  .exposure { gap: 14px; font-size: 12.5px; }
+  .meter { display: none; }
+  .hint { bottom: 170px; width: calc(100% - 2 * var(--gutter)); white-space: normal; text-align: center; font-size: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section { height: 100svh; }
+  .stage[data-af='hunting'] .frame { animation: none; }
+}

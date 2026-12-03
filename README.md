@@ -44,6 +44,20 @@ npm run build
    Neue Fotos werden ergänzt, bereits verarbeitete übersprungen.
    Mit `npm run photos -- --force` wird alles neu erzeugt.
 
+### Kameradaten für den Sucher
+
+Der Einstieg der Startseite ist ein Kamerasucher: Besucher stellen scharf, lösen aus
+und sehen dabei die echten Werte, mit denen du das Foto gemacht hast (Kamera,
+Belichtungszeit, Blende, ISO, Brennweite, Aufnahmezeit). Diese Daten liest
+
+```bash
+npm run exif
+```
+
+aus deinen Originalen (Ordner aus `photos.sources.json`, benötigt `exiftool`,
+macOS: `brew install exiftool`) und schreibt sie nach `src/content/photos.exif.json`.
+GPS-Daten werden nicht übernommen. Im Sucher erscheinen nur Fotos mit Kameradaten.
+
 Die Fotos landen automatisch in den Serienseiten, im Farbspektrum, auf der Seite
 `/farben` und in den **Farbkapiteln** der Startseite.
 
@@ -74,17 +88,28 @@ stehen in `src/content/site.ts`. Impressum und Datenschutz liegen in
 | Bereich | Datei |
 | --- | --- |
 | Reihenfolge der Abschnitte auf der Startseite | `src/app/page.tsx` |
-| 3D-Szene (Spirale, Farbwand am Ende) | `src/components/home/HeroScene.tsx` |
-| Hero mit Namen | `src/components/home/Hero.tsx` |
-| Text, der sich beim Scrollen aufhellt | `src/components/home/Statement.tsx` |
-| Farbspektrum aller Fotos | `src/components/home/Spectrum.tsx` |
-| Farbkapitel mit Formen (Bogen, Kreis …) | `src/components/home/ColorChapter.tsx` |
-| Serien als Bogenfenster | `src/components/home/SeriesCovers.tsx` |
-| Vollbild-Reveal mit Zitat | `src/components/home/QuoteReveal.tsx` |
+| 3D-Szene des alten Einstiegs (Spirale, Farbwand) | `src/components/home/HeroScene.tsx` |
+| Sucher (Einstieg: Fokus, Auslöser, Kamerarolle) | `src/components/home/Viewfinder.tsx` |
+| Objektiv-Shader (Bokeh, Fokus-Peaking, Korn) | `src/lib/viewfinder-gl.ts` |
+| Alter Einstieg mit Namen (derzeit nicht eingebunden) | `src/components/home/Hero.tsx` |
+| Intro als manueller Fokus (Scrollen stellt scharf, MF-Skala) | `src/components/home/Statement.tsx` |
+| Farbspektrum aller Fotos mit Farbton-Achse und Kamera-Anzeige | `src/components/home/Spectrum.tsx` |
+| Farbkapitel (Kapitel-Anzeige, Weißabgleich, Kameradaten beim Darüberfahren) | `src/components/home/ColorChapter.tsx` |
+| Serien als Wiedergabe-Ordner (Schnelldurchlauf beim Darüberfahren) | `src/components/home/SeriesCovers.tsx` |
+| Zitat hinter einer sich öffnenden Blende (F16 → F1.4) | `src/components/home/QuoteReveal.tsx` |
 | Hintergrundfarbe, die beim Scrollen wechselt | `src/components/Ambient.tsx` |
 | Serienseiten (Sortierung nach Farbe) | `src/app/serien/[slug]/page.tsx`, `src/components/SeriesGallery.tsx` |
 | Seite „Farben“ | `src/app/farben/page.tsx` |
-| Lightbox (Hintergrund in Fotofarbe, Palette) | `src/components/Lightbox.tsx` |
+| Lightbox als Wiedergabe-Modus (Kameradaten, Histogramm, Taste I) | `src/components/Lightbox.tsx`, `src/components/Histogram.tsx` |
+| Weißabgleich-Anzeige der Farbkapitel (Kelvin pro Kapitel in `site.ts`) | `src/components/home/WhiteBalance.tsx`, `src/lib/kelvin.ts` |
+| Kameradaten + Autofokus beim Darüberfahren (Serienseiten) | `src/components/PhotoGrid.tsx`, `src/components/camera/ShotOverlay.tsx` |
+| Seitenübergang als Kameraverschluss (Lamellen) | `src/components/PageTransition.tsx` |
+| Datenporträt auf der About-Seite (Texte in `site.ts` → `aboutData`) | `src/components/about/CameraData.tsx`, `src/lib/camera-stats.ts` |
+| Kopfzeile (blendet beim Runterscrollen aus) und Menü fürs Handy | `src/components/Header.tsx` |
+| Bildbeschreibungen (Alt-Texte) aller Fotos | `src/content/photos.alt.json` (einzelne überschreiben: `src/content/site.ts` → `photoAlt`) |
+| Kamera-Bausteine: Abschnitts-Anzeige (`01 Intro ──`) und Autofokus-Overlay | `src/components/camera/SectionHud.tsx`, `src/components/camera/ShotOverlay.tsx` |
+| Abschnittsnamen der Startseite | `src/content/site.ts` → `sections` |
+| Kontakt mit den Aufnahmen der Besucher (Abzüge) | `src/components/home/Contact.tsx`, `src/lib/camera-roll.ts` |
 | Farbberechnung (Hintergrundtöne) | `src/lib/color.ts` |
 | Farben, Schrift, Abstände, Formen | `src/app/globals.css` (Variablen ganz oben) |
 

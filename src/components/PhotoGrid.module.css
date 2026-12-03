@@ -15,3 +15,6 @@
 
 @media (max-width: 900px) { .grid { columns: 2; } }
 @media (max-width: 560px) { .grid { columns: 1; } }
+
+.item { position: relative; }
+.item { border-radius: var(--radius-soft); } /* Overlay übernimmt die Rundung */

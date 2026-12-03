@@ -9,21 +9,48 @@
   top: 0;
   height: 100svh;
   overflow: hidden;
+  background: #000;
 }
 
-.frame { position: absolute; inset: 0; will-change: clip-path; }
+/* Irisblende: Sechseck um die Bildmitte, Radius --r, gedreht um --a */
+.frame {
+  --r: 92vmax;
+  --a: 75deg;
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(
+    calc(50% + var(--r) * cos(var(--a))) calc(50% + var(--r) * sin(var(--a))),
+    calc(50% + var(--r) * cos(var(--a) + 60deg)) calc(50% + var(--r) * sin(var(--a) + 60deg)),
+    calc(50% + var(--r) * cos(var(--a) + 120deg)) calc(50% + var(--r) * sin(var(--a) + 120deg)),
+    calc(50% + var(--r) * cos(var(--a) + 180deg)) calc(50% + var(--r) * sin(var(--a) + 180deg)),
+    calc(50% + var(--r) * cos(var(--a) + 240deg)) calc(50% + var(--r) * sin(var(--a) + 240deg)),
+    calc(50% + var(--r) * cos(var(--a) + 300deg)) calc(50% + var(--r) * sin(var(--a) + 300deg))
+  );
+  will-change: clip-path;
+}
 .frame :global(.photo) { height: 100%; }
 .zoom { position: absolute; inset: 0; isolation: isolate; will-change: transform; }
 
-
 .shade { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.45); }
+
+.hud {
+  position: absolute;
+  top: clamp(72px, 10vh, 96px);
+  left: var(--gutter);
+  right: var(--gutter);
+  --muted: rgba(243, 240, 234, 0.6);
+  --line: rgba(243, 240, 234, 0.2);
+}
+.fstop { color: var(--light); font-size: 13px; }
 
 .quote {
   position: absolute;
   inset: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 28px;
   padding: 0 var(--gutter);
   text-align: center;
 }
@@ -36,6 +63,7 @@
   line-height: 1.05;
   text-wrap: balance;
 }
+.quote footer { color: rgba(243, 240, 234, 0.7); }
 
 @media (prefers-reduced-motion: reduce) {
   .section { height: 100svh; }

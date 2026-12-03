@@ -9,9 +9,26 @@
  * z. B. "P1045650.jpg" → "p1045650".
  */
 import data from './photos.generated.json';
+import exifData from './photos.exif.json';
+import altData from './photos.alt.json';
 import { asset } from '@/lib/asset';
 import { deepTone, accentTone, hueDistance, isNeutral, meanHue, type HSL } from '@/lib/color';
 import { site } from './site';
+import { formatShotDate } from '@/lib/camera';
+
+/** Echte Kameradaten aus dem Original (npm run exif). Ohne GPS. */
+export type Exif = {
+  camera: string | null;
+  lens: string | null;
+  /** z. B. "1/160" oder '2"' */
+  shutter: string | null;
+  aperture: number | null;
+  iso: number | null;
+  /** Brennweite (Kleinbild-äquivalent) in mm */
+  focal: number | null;
+  /** Aufnahmezeit, Ortszeit der Kamera, z. B. "2026-01-31T12:36:45" */
+  date: string | null;
+};
 
 export type Photo = {
   id: string;
@@ -26,6 +43,8 @@ export type Photo = {
   key: HSL & { hex: string };
   /** Mittlere Helligkeit 0–100 */
   lightness: number;
+  /** Kameradaten, falls das Original gefunden wurde */
+  exif?: Exif;
 };
 
 export type Series = { slug: string; title: string; photos: Photo[] };
@@ -41,10 +60,25 @@ export const series: Series[] = data.series.map((s) => ({
     lightness: 20,
     ...p,
     series: s.slug,
+    exif: (exifData as Record<string, Exif>)[p.id],
   })),
 }));
 
 export const allPhotos: Photo[] = series.flatMap((s) => s.photos);
+
+/**
+ * Alternativtext für Screenreader und Suchmaschinen.
+ * Bildbeschreibungen stehen in photos.alt.json (nach Foto-ID); einzelne lassen sich
+ * in src/content/site.ts → photoAlt überschreiben. Für neue Fotos ohne
+ * Beschreibung: Serie und Aufnahmedatum.
+ */
+export function altText(photo: Photo): string {
+  const own = site.photoAlt[photo.id] ?? (altData as Record<string, string>)[photo.id];
+  if (own) return own;
+  const title = series.find((s) => s.slug === photo.series)?.title ?? 'Foto';
+  const date = formatShotDate(photo.exif?.date);
+  return `${title}${date ? `, ${date}` : ''}`;
+}
 
 export function getSeries(slug: string): Series | undefined {
   return series.find((s) => s.slug === slug);
@@ -91,6 +125,9 @@ export type Chapter = {
   slug: string;
   title: string;
   text: string;
+  /** Weißabgleich: Farbtemperatur des Lichts in Kelvin und Name der Voreinstellung */
+  kelvin: number;
+  wb: string;
   photos: Photo[];
   /** Hintergrund, Text- und Akzentfarbe des Kapitels */
   tone: { bg: string; fg: string; accent: string; light: boolean };
@@ -134,7 +171,7 @@ export const chapters: Chapter[] = (() => {
         : { bg: deepTone({ h, s, l: 40 }), fg: '#f3f0ea', accent: accentTone({ h, s, l: 50 }), light };
       // 6 Farbmuster: die Schlüsselfarben, gleichmäßig über das Kapitel verteilt
       const swatches = spread(photos, 6).map((p) => p.key.hex);
-      return { slug: d.slug, title: d.title, text: d.text, photos, tone, swatches };
+      return { slug: d.slug, title: d.title, text: d.text, kelvin: d.kelvin, wb: d.wb, photos, tone, swatches };
     })
     .filter((c) => c.photos.length > 0);
 })();
@@ -152,11 +189,63 @@ export function chapterHighlights(chapter: Chapter, count = 8): Photo[] {
 export const toneFor = (p: Photo) => deepTone(p.key);
 
 /* ------------------------------------------------------------------
+   SUCHER: bei jedem Besuch eine neue Reihenfolge
+   ------------------------------------------------------------------ */
+/** Alle Fotos mit Kameradaten – nur die kann der Sucher anzeigen */
+const viewfinderPool = spectrum.filter((p) => p.exif?.shutter);
+
+/**
+ * Kandidaten für das erste Bild hinter dem Namen: die handverlesenen plus
+ * die dunkelsten Fotos (Lichter in der Nacht werden zu Bokeh-Kreisen).
+ */
+const viewfinderOpeners = [...new Set([
+  ...pick(['p1045985', 'p1046414']),
+  ...[...viewfinderPool].sort((a, b) => a.lightness - b.lightness).slice(0, 16),
+])];
+
+/**
+ * Zufällige Reihenfolge für einen Besuch. Das Startbild kommt aus den Kandidaten
+ * oben (nie dasselbe wie beim letzten Besuch), danach alle übrigen Fotos gemischt –
+ * zwei Bilder derselben Serie folgen möglichst nicht direkt aufeinander.
+ */
+export function shuffleViewfinder(avoid?: string | null): Photo[] {
+  if (!viewfinderPool.length) return featured.viewfinder;
+  const openers = viewfinderOpeners.filter((p) => p.id !== avoid);
+  const first = openers[Math.floor(Math.random() * openers.length)] ?? viewfinderPool[0];
+  const rest = viewfinderPool.filter((p) => p !== first);
+  for (let i = rest.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [rest[i], rest[j]] = [rest[j], rest[i]];
+  }
+  const out = [first];
+  while (rest.length) {
+    const prev = out[out.length - 1];
+    const k = rest.findIndex((p, i) => i < 6 && p.series !== prev.series);
+    out.push(rest.splice(Math.max(0, k), 1)[0]);
+  }
+  return out;
+}
+
+/* ------------------------------------------------------------------
    AUSWAHL FÜR DIE STARTSEITE
    ------------------------------------------------------------------ */
 export const featured = {
   /** Fotos im 3D-Universum: 150 Fotos, gleichmäßig über alle Farben verteilt (Handy: 80) */
   hero: spread(spectrum, 150),
+
+  /**
+   * Fotos im Sucher (Einstieg) beim ersten Rendern auf dem Server. Im Browser wird
+   * sofort neu gemischt (shuffleViewfinder oben) – jeder Besuch sieht andere Bilder.
+   * Nur Fotos mit Kameradaten (npm run exif).
+   */
+  viewfinder: (() => {
+    const chosen = pick(['p1045985', 'p1046414']);
+    const withExif = spectrum.filter((p) => p.exif?.shutter && !chosen.includes(p));
+    const rest = spread(withExif.length ? withExif : spectrum, 40);
+    // abwechselnd aus verschiedenen Farbbereichen, damit jedes Auslösen überrascht
+    const mixed = rest.map((_, i) => rest[(i * 17) % rest.length]);
+    return [...chosen, ...mixed.filter((p, i) => mixed.indexOf(p) === i)];
+  })(),
 
   /** Großes Foto hinter dem Zitat (am besten Querformat) */
   reveal: pick(['p1046422'])[0],

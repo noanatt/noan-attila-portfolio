@@ -1,12 +1,14 @@
 .contact {
-  padding: clamp(120px, 22vh, 240px) var(--gutter) clamp(80px, 14vh, 160px);
+  padding: clamp(100px, 18vh, 200px) var(--gutter) clamp(80px, 14vh, 160px);
 }
+.sectionHud { margin-bottom: clamp(48px, 7vw, 96px); }
 .lead {
   font-size: clamp(20px, 2vw, 28px);
   letter-spacing: -0.015em;
   max-width: 26ch;
   margin-bottom: clamp(24px, 4vw, 48px);
 }
+.big { font-weight: 500; }
 .mail {
   display: block;
   width: fit-content;
@@ -19,3 +21,79 @@
   transition: color 0.3s;
 }
 .mail:hover { color: var(--sodium); }
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px clamp(24px, 4vw, 56px);
+}
+.tip {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  transition: color 0.2s;
+}
+.tip:hover { color: var(--fg); }
+
+/* ------------------------------------------------------------
+   Kontaktbogen: die Aufnahmen der Besucher als Abzüge
+   ------------------------------------------------------------ */
+.kicker {
+  margin-bottom: clamp(20px, 3vw, 32px);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.prints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(10px, 1.6vw, 22px);
+  margin-bottom: clamp(40px, 6vw, 80px);
+  padding-left: 6px;
+}
+
+.print {
+  position: relative;
+  width: clamp(120px, 14vw, 210px);
+  margin-left: clamp(-26px, -1.6vw, -8px);
+  transform: rotate(var(--tilt));
+  transition: transform 0.5s var(--ease-out);
+  cursor: zoom-in;
+}
+.print:first-child { margin-left: 0; }
+.print:hover,
+.print:focus-visible {
+  transform: rotate(0deg) translateY(-8px) scale(1.03);
+  z-index: 1;
+}
+
+.paper {
+  display: block;
+  padding: 7px 7px 0;
+  background: #fbfaf7;
+  border-radius: 2px;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 16px 40px -12px rgba(0, 0, 0, 0.9);
+}
+.photo { border-radius: 1px; }
+
+.label {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 1px 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: #6f6c66;
+  text-align: left;
+}
+
+@media (max-width: 760px) {
+  .print { width: calc((100% - 2 * 10px) / 3 + 8px); }
+}

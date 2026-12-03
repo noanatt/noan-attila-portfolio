@@ -1,6 +1,7 @@
 .section {
   padding: clamp(80px, 14vh, 160px) 0 clamp(100px, 16vh, 180px);
 }
+.sectionHud { padding: 0 var(--gutter); margin-bottom: clamp(40px, 6vw, 80px); }
 
 .head {
   display: flex;
@@ -9,7 +10,7 @@
   align-items: end;
   gap: 16px 40px;
   padding: 0 var(--gutter);
-  margin-bottom: clamp(32px, 5vw, 64px);
+  margin-bottom: clamp(28px, 4vw, 52px);
 }
 .title {
   font-size: clamp(30px, 4.4vw, 68px);
@@ -18,13 +19,15 @@
   line-height: 1;
   max-width: 14ch;
 }
+.more { color: var(--muted); transition: color 0.2s; }
+.more:hover { color: var(--fg); }
 
 /* Streifen: jeder Streifen ist gleich breit, der aktive wird breit */
 .strip {
   display: flex;
   height: clamp(320px, 58svh, 640px);
   padding: 0 var(--gutter);
-  gap: 2px;
+  gap: 1px;
 }
 .sliver {
   position: relative;
@@ -32,7 +35,6 @@
   min-width: 0;
   overflow: hidden;
   background: var(--c);
-  border-radius: 2px;
   transition: flex-grow 0.7s var(--ease-out);
 }
 .sliver img {
@@ -45,6 +47,28 @@
   opacity: 0;
   transition: opacity 0.5s var(--ease-out);
 }
+/* Autofokus-Ecken auf dem aktiven Streifen */
+.sliver::after {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  opacity: 0;
+  --l: 14px;
+  --w: 2px;
+  --g: var(--af-green);
+  background:
+    linear-gradient(var(--g), var(--g)) top left / var(--l) var(--w),
+    linear-gradient(var(--g), var(--g)) top left / var(--w) var(--l),
+    linear-gradient(var(--g), var(--g)) top right / var(--l) var(--w),
+    linear-gradient(var(--g), var(--g)) top right / var(--w) var(--l),
+    linear-gradient(var(--g), var(--g)) bottom left / var(--l) var(--w),
+    linear-gradient(var(--g), var(--g)) bottom left / var(--w) var(--l),
+    linear-gradient(var(--g), var(--g)) bottom right / var(--l) var(--w),
+    linear-gradient(var(--g), var(--g)) bottom right / var(--w) var(--l);
+  background-repeat: no-repeat;
+  transition: opacity 0.2s 0.35s;
+}
+.sliver:hover::after, .sliver:focus-visible::after { opacity: 1; }
 .sliver:hover img, .sliver:focus-visible img,
 .sliver:hover + .sliver img, .sliver:has(+ .sliver:hover) img { opacity: 1; }
 /* Lupen-Effekt: Nachbarn öffnen sich ein wenig mit */
@@ -52,15 +76,40 @@
 .sliver:hover + .sliver, .sliver:has(+ .sliver:hover) { flex-grow: 5; }
 .sliver:hover + .sliver + .sliver, .sliver:has(+ .sliver + .sliver:hover) { flex-grow: 2; }
 
-.caption {
+/* Farbton-Skala */
+.axis {
+  position: relative;
+  height: 26px;
+  margin: 10px var(--gutter) 0;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 10px;
+}
+.axis span { position: absolute; top: 8px; padding-left: 6px; white-space: nowrap; }
+.axis span::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -9px;
+  width: 1px;
+  height: 14px;
+  background: var(--line);
+}
+
+/* Anzeige des aktiven Fotos */
+.readout {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 8px 16px;
   min-height: 24px;
   padding: 18px var(--gutter) 0;
-  font-size: 15px;
 }
+.file { color: var(--fg); }
+.exposure { white-space: pre; color: var(--muted); }
 .hint { color: var(--muted); }
+.palette { display: flex; gap: 2px; list-style: none; }
+.palette li { width: 14px; height: 10px; }
 
 /* Handy: Streifen sind zu schmal → seitlich wischbar mit Mindestbreite */
 @media (max-width: 700px) {
@@ -69,4 +118,5 @@
   .sliver:hover, .sliver:focus-visible { flex: 0 0 62vw; }
   .sliver:hover + .sliver, .sliver:has(+ .sliver:hover) { flex: 0 0 9px; }
   .sliver:hover + .sliver + .sliver, .sliver:has(+ .sliver + .sliver:hover) { flex: 0 0 9px; }
+  .axis { display: none; }
 }

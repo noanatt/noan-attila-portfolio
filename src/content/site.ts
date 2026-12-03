@@ -18,9 +18,36 @@ export const site = {
   /** Bildunterschrift, wenn die Fotos am Ende des Heros zur Farbwand werden */
   heroWallCaption: 'sortiert nach Farbe.',
 
+  /**
+   * SUCHER (Einstieg der Startseite): Besucher schauen durch deine Kamera.
+   * {n} wird durch die Zahl der noch nicht gesehenen Fotos ersetzt.
+   */
+  viewfinder: {
+    kicker: 'Fotografie · Hard, Vorarlberg',
+    hint: 'Klick, um auszulösen.',
+    hintTouch: 'Tippen, um auszulösen.',
+    hintFree: 'Zielen, kurz still halten, klicken.',
+    hintFreeTouch: 'Tippen, wo es scharf sein soll.',
+    hintMore: 'Noch {n} Bilder. Scroll weiter.',
+    rollEmpty: 'Kamerarolle leer',
+    shutterLabel: 'Auslösen',
+  },
+
   /** Text, der sich beim Scrollen Wort für Wort aufhellt */
   statement:
     'Hi, ich bin noan attila. Ich erzähle Geschichten durch meine Bilder und halte Momente fest, die länger als eine Sekunde bleiben sollen.',
+
+  /** Kopfzeilen der Abschnitte auf der Startseite (im Stil der Kamera-Anzeigen) */
+  sections: {
+    intro: 'Intro',
+    introMeta: 'MF · Scrollen stellt scharf',
+    spectrum: 'Spektrum',
+    chapters: 'Kapitel',
+    series: 'Serien',
+    seriesMeta: 'Wiedergabe · Ordner',
+    quote: 'Blende',
+    contact: 'Kontakt',
+  },
 
   /** Überschrift über dem Farbspektrum aller Fotos */
   spectrumTitle: 'Alle Fotos, nach Farbe sortiert.',
@@ -37,11 +64,16 @@ export const site = {
    *   5 klein (hoch)  6 quer  7 quadratisch  8 hoch
    * Fotos in `highlights` gehören immer zu diesem Kapitel, auch wenn ihre
    * Farbe eigentlich woanders hinpassen würde.
+   *
+   * kelvin + wb = Weißabgleich des Kapitels: Farbtemperatur des Lichts und der
+   * Name der Kameravoreinstellung. Erscheint als Anzeige am Rand beim Scrollen.
    */
   chapters: [
     {
       slug: 'schatten',
       title: 'Schatten',
+      kelvin: 7000,
+      wb: 'Schatten',
       text: 'Wenig Farbe, viel Licht und Dunkel. Silhouetten, Linien und die Stunden, in denen die Stadt leiser wird.',
       highlights: [
         'p1046384', 'p1046508', 'p1045727', 'p1046263',
@@ -51,6 +83,8 @@ export const site = {
     {
       slug: 'blaue-stunde',
       title: 'Blaue Stunde',
+      kelvin: 9500,
+      wb: 'Farbtemp.',
       text: 'Kurz nach Sonnenuntergang, wenn der Himmel noch leuchtet und die Fenster schon an sind.',
       hues: [[165, 270]],
       highlights: [
@@ -61,6 +95,8 @@ export const site = {
     {
       slug: 'rasengruen',
       title: 'Rasengrün',
+      kelvin: 5500,
+      wb: 'Tageslicht',
       text: 'Fußballplätze im Herbst, Laub und Sumpfwasser. Grün in allen Tönen, dazwischen ein Spiel.',
       hues: [[62, 165]],
       highlights: [
@@ -71,6 +107,8 @@ export const site = {
     {
       slug: 'signalrot',
       title: 'Signalrot',
+      kelvin: 4000,
+      wb: 'Leuchtstoff',
       text: 'Ampeln, Neon und Leuchtreklame. Rot, das sich aus der Nacht schneidet.',
       hues: [[270, 360], [0, 18]],
       highlights: [
@@ -81,6 +119,8 @@ export const site = {
     {
       slug: 'natriumlicht',
       title: 'Natriumlicht',
+      kelvin: 2200,
+      wb: 'Kunstlicht',
       text: 'Straßenlaternen, Abendsonne, Wüstenstaub. Warmes Licht, in dem alles weicher wird.',
       hues: [[18, 62]],
       highlights: [
@@ -88,7 +128,10 @@ export const site = {
         '_a670247', 'p1045769', '_a670478', '_a670151',
       ],
     },
-  ] as { slug: string; title: string; text: string; hues?: [number, number][]; highlights?: string[] }[],
+  ] as {
+    slug: string; title: string; text: string; kelvin: number; wb: string;
+    hues?: [number, number][]; highlights?: string[];
+  }[],
 
   /** Zitat über dem Vollbild-Foto */
   quote: 'Das beste Bild ist das, das man noch nicht gemacht hat.',
@@ -106,9 +149,49 @@ export const site = {
   /** Kontaktbereich am Ende der Startseite */
   contactTitle: 'Für Aufträge, Kooperationen und Projekte.',
 
+  /** Kontaktbereich, wenn Besucher oben im Sucher ausgelöst haben. {n} = Anzahl */
+  contactRoll: {
+    kicker: 'Kamerarolle',
+    one: 'Du hast ein Bild gemacht.',
+    many: 'Du hast {n} Bilder gemacht.',
+    invite: 'Lass uns zusammen echte machen. Für Aufträge, Kooperationen und Projekte.',
+    empty: '↑ Ganz oben kannst du durch meine Kamera schauen und selbst auslösen.',
+  },
+
+  /**
+   * Bildbeschreibungen (Alternativtext) für Screenreader und Google stehen in
+   * src/content/photos.alt.json. Hier kannst du einzelne überschreiben, z. B.
+   *   p1045985: 'Kreuzung vor dem Madison Square Garden im Schnee',
+   */
+  photoAlt: {} as Record<string, string>,
+
   /** About-Seite: jeder Eintrag ist ein Absatz */
   about: [
     'Ich bin noan attila, Fotograf. Mit meiner Kamera suche ich nach Augenblicken, die sich zwischen dem Offensichtlichen und dem Übersehenen verbergen: Licht, Bewegung, Stille und Blicke, die länger als einen Herzschlag bleiben.',
     'Fotografie ist für mich keine laute Inszenierung, sondern eine Art, näher hinzusehen. Ich arbeite reduziert, aufmerksam und mit Gespür für Momente, die nicht wiederholbar sind.',
   ],
+
+  /**
+   * DATENPORTRÄT auf der About-Seite: berechnet aus den Kameradaten aller Fotos.
+   * {n} = Zahl der Fotos mit Kameradaten. Die Sätze unter `notes` sind
+   * persönliche Kommentare zu jeder Skala – gern umschreiben.
+   */
+  aboutData: {
+    kicker: 'Datenporträt · {n} Aufnahmen mit Kameradaten',
+    title: 'Was meine Kamera über mich weiß.',
+    intro:
+      'Jedes Foto speichert, wie es entstanden ist. Hier liegen alle übereinander: Jeder Punkt ist ein Foto, in seiner eigenen Farbe.',
+    stats: { photos: 'Fotos', series: 'Serien', cameras: 'Kameras', days: 'Aufnahmetage' },
+    gear: 'Ausrüstung',
+    shots: 'Aufnahmen',
+    labels: { focal: 'Brennweite (mm)', aperture: 'Blende', shutter: 'Verschlusszeit', iso: 'ISO' },
+    notes: {
+      focal: 'Lieber nah ran als alles drauf: meistens ganz rangezoomt. Auf Kleinbild umgerechnet.',
+      aperture: 'Fast immer offene Blende. Das Motiv scharf, der Rest darf verschwimmen.',
+      shutter: 'Meist schnell genug, dass nichts verwischt. Nachts auch mal 1/10 s.',
+      iso: 'Zwei Welten: ISO 100 im Tageslicht, ISO 3200 in der New Yorker Nacht.',
+    },
+    mode: 'am häufigsten',
+    colors: 'Alle {n} Fotos, nach Farbe sortiert',
+  },
 };

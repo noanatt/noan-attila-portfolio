@@ -11,8 +11,13 @@
   color: #fff;
   mix-blend-mode: difference;
   pointer-events: none;
+  transition: transform 0.5s var(--ease-out);
 }
-.header a { pointer-events: auto; }
+.header a,
+.header button { pointer-events: auto; }
+/* Beim Runterscrollen nach oben weg */
+.hidden { transform: translateY(-110%); }
+.header:has(:focus-visible) { transform: none; }
 
 .logo {
   font-size: 17px;
@@ -22,6 +27,7 @@
 
 .nav {
   display: flex;
+  align-items: baseline;
   gap: clamp(16px, 2.6vw, 36px);
   font-size: 15px;
 }
@@ -40,6 +46,85 @@
 .logo { position: relative; }
 .logo[aria-current='page']::after { display: none; }
 
+/* Menü-Knopf: nur auf dem Handy */
+.toggle {
+  display: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 0 6px 12px;
+  margin: -6px 0;
+}
+
 @media (max-width: 760px) {
-  .series { display: none; }
+  .series,
+  .desktop { display: none; }
+  .toggle { display: block; }
+}
+
+/* ------------------------------------------------------------
+   Vollbild-Menü (Handy). Liegt unter der Kopfzeile, damit
+   Logo und „Schließen“ sichtbar bleiben.
+   ------------------------------------------------------------ */
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 96px var(--gutter) calc(28px + env(safe-area-inset-bottom));
+  background: #000;
+  color: var(--light);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.menuNav { display: grid; }
+.menuLabel {
+  margin: 18px 0 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(243, 240, 234, 0.5);
+}
+.menuLabel:first-child { margin-top: 0; }
+
+.menuLink {
+  display: grid;
+  gap: 8px;
+  padding: 10px 0;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(243, 240, 234, 0.12);
+}
+.menuRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: clamp(36px, 11vw, 56px);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+.menuLink[aria-current='page'] .menuRow { color: var(--sodium); }
+.menuCount {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: rgba(243, 240, 234, 0.5);
+}
+.menuSwatches li { width: 10px; height: 10px; }
+
+.menuFoot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding-top: 32px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
 }

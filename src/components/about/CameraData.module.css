@@ -1,0 +1,176 @@
+/* Datenporträt auf der About-Seite – liegt im 12er-Raster von TextPage */
+.data {
+  grid-column: 1 / -1;
+  margin-top: clamp(100px, 16vw, 220px);
+  padding-top: clamp(32px, 4vw, 56px);
+  border-top: 1px solid var(--line);
+}
+
+.mono,
+.kicker,
+.label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.head {
+  margin-bottom: clamp(56px, 8vw, 112px);
+}
+.kicker { margin-bottom: 20px; }
+.title {
+  font-size: clamp(40px, 6.4vw, 108px);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 0.92;
+  max-width: 11em;
+  margin-bottom: 28px;
+}
+.intro {
+  max-width: 44ch;
+  font-size: clamp(17px, 1.4vw, 20px);
+  line-height: 1.45;
+}
+
+/* Große Zahlen */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  margin-bottom: clamp(64px, 9vw, 128px);
+}
+.stat {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.number {
+  font-size: clamp(56px, 9vw, 150px);
+  font-weight: 500;
+  letter-spacing: -0.06em;
+  line-height: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Abschnitte */
+.block {
+  padding: clamp(28px, 3.4vw, 44px) 0;
+  border-top: 1px solid var(--line);
+}
+.label { margin-bottom: 20px; }
+
+/* Ausrüstung */
+.gear {
+  list-style: none;
+  display: grid;
+  gap: clamp(28px, 3vw, 40px);
+}
+.gearItem {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: baseline;
+  gap: 8px 16px;
+}
+.camera {
+  font-size: clamp(28px, 3.6vw, 56px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.lens { font-size: clamp(16px, 1.4vw, 20px); color: var(--muted); }
+.track {
+  grid-column: 2 / -1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+.bar {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--fg);
+  transform-origin: left center;
+}
+.gearItem > .mono:last-child { grid-column: 2 / -1; }
+
+/* Skalen mit Punkten */
+.scale {
+  display: grid;
+  grid-template-columns: minmax(180px, 3fr) 9fr;
+  gap: 24px clamp(24px, 3vw, 48px);
+  align-items: end;
+}
+.scaleInfo .label { margin-bottom: 12px; }
+.mode {
+  font-size: clamp(36px, 4.4vw, 72px);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+  margin-bottom: 8px;
+  white-space: nowrap;
+}
+.note {
+  margin-top: 14px;
+  max-width: 24ch;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.chart { margin: 0; }
+.dots {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.dots circle { transform-box: fill-box; }
+.axis {
+  position: relative;
+  height: 16px;
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.axis span {
+  position: absolute;
+  top: 6px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.axis span::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -10px;
+  height: 5px;
+  width: 1px;
+  background: var(--line);
+}
+
+/* Alle Fotos als Farbstreifen */
+.strip {
+  display: flex;
+  height: clamp(48px, 7vw, 96px);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.strip span { flex: 1 1 0; }
+
+@media (max-width: 900px) {
+  .stats { grid-template-columns: repeat(2, 1fr); row-gap: 32px; }
+  .scale { grid-template-columns: 1fr; }
+  .gearItem { grid-template-columns: 32px 1fr; }
+  .lens { grid-column: 2; }
+}
+@media (max-width: 560px) {
+  .axis { font-size: 9px; letter-spacing: 0; }
+}
