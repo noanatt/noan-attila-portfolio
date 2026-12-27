@@ -35,7 +35,7 @@ export const site = {
 
   /** Text, der sich beim Scrollen Wort für Wort aufhellt */
   statement:
-    'Hi, ich bin noan attila. Ich erzähle Geschichten durch meine Bilder und halte Momente fest, die länger als eine Sekunde bleiben sollen.',
+    'Hi, ich bin noan attila. Angefangen habe ich aus Spaß, und so fotografiere ich heute noch: spontan, schnell, aus der Hüfte. Gestellte Bilder gibt es genug.',
 
   /** Kopfzeilen der Abschnitte auf der Startseite (im Stil der Kamera-Anzeigen) */
   sections: {
@@ -167,8 +167,8 @@ export const site = {
 
   /** About-Seite: jeder Eintrag ist ein Absatz */
   about: [
-    'Ich bin noan attila, Fotograf. Mit meiner Kamera suche ich nach Augenblicken, die sich zwischen dem Offensichtlichen und dem Übersehenen verbergen: Licht, Bewegung, Stille und Blicke, die länger als einen Herzschlag bleiben.',
-    'Fotografie ist für mich keine laute Inszenierung, sondern eine Art, näher hinzusehen. Ich arbeite reduziert, aufmerksam und mit Gespür für Momente, die nicht wiederholbar sind.',
+    'Zum Fotografieren bin ich gekommen, weil es mir Spaß macht. Einen größeren Plan gab es nicht, und den gibt es bis heute selten.',
+    'Mich nerven Fotos, an denen ewig herumgestellt wurde. Sobald alle wissen, wo sie hinschauen sollen, ist das Echte weg. Deshalb drücke ich lieber schnell ab, oft aus der Hüfte. Da ist auch mal eins schief. Dafür ist es echt.',
   ],
 
   /**

@@ -5,7 +5,7 @@ import CameraData from '@/components/about/CameraData';
 
 export const metadata: Metadata = {
   title: 'About',
-  description: site.about[0],
+  description: site.statement,
   alternates: { canonical: '/about/' },
 };
 
