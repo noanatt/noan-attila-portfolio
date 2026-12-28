@@ -2,13 +2,14 @@
 
 Foto-Portfolio mit Next.js (React), GSAP-Scrollanimationen, weichem Scrollen (Lenis)
 und einer 3D-Szene (Three.js / React Three Fiber). Die Seite wird als rein statische
-Website exportiert und läuft auf GitHub Pages.
+Website exportiert und läuft bei Cloudflare (Workers mit Static Assets).
+Der Code liegt auf GitHub.
 
 **Live:** https://noanattila.com
 
 ## Lokal starten
 
-Voraussetzung: [Node.js](https://nodejs.org) (Version 20 oder neuer).
+Voraussetzung: [Node.js](https://nodejs.org) (Version 22.19 oder neuer).
 
 ```bash
 npm install      # einmalig
@@ -19,6 +20,13 @@ Fertige Seite bauen (landet im Ordner `out/`):
 
 ```bash
 npm run build
+```
+
+Fertige Seite so ansehen, wie Cloudflare sie ausliefert (mit Weiterleitungen,
+404-Seite und Cache-Headern):
+
+```bash
+npm run preview:cloudflare   # → http://localhost:8787
 ```
 
 ## Fotos hinzufügen oder ändern
@@ -120,18 +128,25 @@ Version ohne Kamerafahrt, Parallax und weiches Scrollen.
 
 Die Seite liegt unter **https://noanattila.com** (www.noanattila.com leitet automatisch dorthin weiter).
 
-**So läuft der Deploy:** Jeder Push auf `main` startet den Workflow
-`.github/workflows/deploy.yml`. GitHub baut die Seite dort mit `npm run build` und
-veröffentlicht den Ordner `out/` auf GitHub Pages. Nach 2–3 Minuten ist die neue
-Version online. Den Fortschritt siehst du im Repository unter *Actions*.
+**So läuft der Deploy:** Jeder Push auf `main` startet einen Build bei Cloudflare
+(Workers Builds). Cloudflare baut die Seite mit `npm run build` und veröffentlicht den
+Ordner `out/` mit `npx wrangler deploy`. Den Fortschritt siehst du im
+Cloudflare-Dashboard beim Worker `noan-attila-portfolio` unter *Deployments*.
 
-- Domain: hinterlegt unter *Settings → Pages → Custom domain* (`noanattila.com`),
-  zusätzlich liegt `public/CNAME` im Projekt. Dort ist auch „Enforce HTTPS“ gesetzt.
-- DNS bei Cloudflare (alles „DNS only“, keine orange Wolke):
-  A-Records `@` → 185.199.108.153 bis 185.199.111.153,
-  AAAA-Records `@` → 2606:50c0:8000::153 bis 2606:50c0:8003::153,
-  CNAME `www` → `noanatt.github.io`.
+- Einstellungen für Cloudflare: `wrangler.jsonc`. Es gibt kein Worker-Skript,
+  die Seite ist rein statisch.
+- Cache-Header: `public/_headers`. HSTS ist direkt in Cloudflare eingestellt.
+- Node-Version für den Build: `.node-version`.
+- Domain und DNS werden direkt in Cloudflare verwaltet, nicht im Projekt.
 - Basis-URL für Metadaten, Sitemap und robots.txt: `url` in `src/content/site.ts`.
+
+### Rückweg über GitHub Pages
+
+Der Workflow `.github/workflows/deploy.yml` startet nicht mehr automatisch. Im Notfall
+lässt er sich unter *Actions → Deploy → Run workflow* von Hand starten und veröffentlicht
+die Seite auf GitHub Pages. Nach dem Domainwechsel muss dafür auch die Domain in Cloudflare
+wieder auf GitHub Pages zeigen. Die Datenschutzerklärung nennt Cloudflare als Hoster: Soll
+die Seite länger über GitHub Pages laufen, muss dieser Text angepasst werden.
 
 ### Neue Fotos online stellen
 
@@ -148,3 +163,5 @@ Version online. Den Fortschritt siehst du im Repository unter *Actions*.
    git commit -m "Neue Fotos"
    git push
    ```
+
+   Cloudflare baut und veröffentlicht die Seite danach automatisch.

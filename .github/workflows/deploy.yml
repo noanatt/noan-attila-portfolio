@@ -1,9 +1,9 @@
-# Baut die Seite bei jedem Push auf "main" und veröffentlicht sie auf GitHub Pages.
+# Nur noch manueller Rückweg: baut die Seite und veröffentlicht sie auf GitHub Pages.
+# Startet nicht mehr automatisch, sondern nur von Hand unter Actions → Deploy → Run workflow.
+# Normalerweise baut und veröffentlicht Cloudflare bei jedem Push auf "main".
 name: Deploy
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

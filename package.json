@@ -7,6 +7,7 @@
     "build": "next build",
     "postbuild": "node scripts/fix-export.mjs",
     "start": "npx serve out",
+    "preview:cloudflare": "npm run build && wrangler dev",
     "photos": "node scripts/import-photos.mjs",
     "exif": "node scripts/import-exif.mjs",
     "typecheck": "tsc --noEmit"
@@ -28,6 +29,7 @@
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
     "sharp": "^0.35.5",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "wrangler": "^4.177.0"
   }
 }

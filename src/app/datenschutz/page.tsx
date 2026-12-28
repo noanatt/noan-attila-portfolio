@@ -17,18 +17,22 @@ export default function Datenschutz() {
 
         <h2>Erhebung personenbezogener Daten</h2>
         <p>
-          Diese Website setzt keine Cookies und verwendet keine Analyse- oder Trackingtools.
+          Diese Website setzt selbst keine Cookies und verwendet keine Analyse- oder Trackingtools.
+          Nur bei einer Sicherheitsprüfung durch Cloudflare kann ein technisch notwendiges Cookie
+          gesetzt werden.
           Schriften und Bilder werden direkt von dieser Website geladen, nicht von Drittanbietern.
         </p>
 
         <h2>Hosting und Server-Logfiles</h2>
         <p>
-          Der Hosting-Anbieter (GitHub Pages, GitHub Inc.) kann beim Aufruf automatisch
-          Informationen in Server-Logfiles speichern, zum Beispiel IP-Adresse, Browsertyp sowie
-          Datum und Uhrzeit des Zugriffs. Das dient dem sicheren und technisch fehlerfreien Betrieb
-          (Art. 6 Abs. 1 lit. f DSGVO). Weitere Informationen:{' '}
-          <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">
-            Datenschutzerklärung von GitHub
+          Diese Website wird bei Cloudflare (Cloudflare, Inc., USA) gehostet und über dessen
+          Netzwerk ausgeliefert. Beim Aufruf verarbeitet Cloudflare technische Zugriffsdaten, zum
+          Beispiel IP-Adresse, Browsertyp sowie Datum und Uhrzeit des Zugriffs. Das dient der
+          sicheren und schnellen Bereitstellung der Website und dem Schutz vor Angriffen
+          (Art. 6 Abs. 1 lit. f DSGVO). Dabei können Daten in die USA übertragen werden. Weitere
+          Informationen:{' '}
+          <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">
+            Datenschutzerklärung von Cloudflare
           </a>.
         </p>
 
@@ -51,7 +55,7 @@ export default function Datenschutz() {
           <a href={`mailto:${site.email}`}>{site.email}</a>.
         </p>
 
-        <p>Stand: November 2026</p>
+        <p>Stand: Dezember 2026</p>
       </div>
     </article>
   );
